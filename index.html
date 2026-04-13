@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chácaras Alianças</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",sans-serif;background:#f4f6f3}
+input,select,button,textarea{font-family:inherit}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#f0f0f0}
+::-webkit-scrollbar-thumb{background:#bbb;border-radius:3px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+'use strict';
+const e = React.createElement;
+const {useState, useEffect, useCallback} = React;
+
+const L_BASE = [
+  {n:"01",a:1206.69,d:"75x81,61x32,18m",q:"A"},{n:"02",a:800,d:"30,05x20,18x32,70m",q:"A"},
+  {n:"03",a:800,d:"33,07x21,26x23,13m",q:"A"},{n:"04",a:929.64,d:"42,19x20x21,76m",q:"A"},
+  {n:"05",a:1101.26,d:"50,77x20x21,76m",q:"A"},{n:"06",a:850,d:"59,35x20x42,50m",q:"A"},
+  {n:"07",a:850,d:"20x20x42,50m",q:"A"},{n:"08",a:850,d:"20x20x42,50m",q:"A"},
+  {n:"09",a:850,d:"20x20x42,50m",q:"A"},{n:"10",a:850,d:"20x20x42,50m",q:"A"},
+  {n:"11",a:850,d:"20x10,10x9,90x42,50m",q:"A"},{n:"12",a:850,d:"20x20x42,50m",q:"A"},
+  {n:"13",a:800.19,d:"23,56x3,56x12,08x40m",q:"A"},{n:"14",a:800,d:"20x13,30x6,70x40m",q:"A"},
+  {n:"15",a:800,d:"20x20x40m",q:"A"},{n:"16",a:800,d:"13,94x20x20x26,06m",q:"A"},
+  {n:"17",a:880.02,d:"2,42x72,25x51,26x24,19m",q:"A"},{n:"18",a:751.56,d:"0,15x6,42x20,59x31,12m",q:"A"},
+  {n:"19",a:750,d:"3,65x17,89x33,78x20,70m",q:"A"},{n:"20",a:750,d:"38,57x8,01x44,85m",q:"A"},
+  {n:"21",a:1053.51,d:"7,77x16,95x42,50x16,98m",q:"A"},{n:"22",a:850,d:"20x20x42,50m",q:"A"},
+  {n:"23",a:1019.04,d:"20,45x43,08x27,51m",q:"A"},{n:"24",a:961.52,d:"94,38x7,42x61,52x44,16m",q:"A"},
+  {n:"25",a:1186.25,d:"29,37x58,74x17,31x14,22m",q:"A"},{n:"26",a:1174.85,d:"29,37x58,74x29,37m",q:"A"},
+  {n:"27",a:1174.85,d:"29,37x58,74x29,37m",q:"A"},{n:"28",a:1064.93,d:"22,35x47,18x29,32m",q:"A"},
+  {n:"29",a:1034.67,d:"23,18x53,62x3,24x15,62m",q:"A"},{n:"30",a:1279.74,d:"1,43x26,80x56,95x18,63m",q:"A"},
+  {n:"31",a:1593.91,d:"29,09x26,68x2,02x53,64m",q:"A"},{n:"32",a:1593.91,d:"9,65x2,81x17,24x46,35m",q:"A"},
+  {n:"33",a:1593.91,d:"30,25x63,35x32,96m",q:"A"},{n:"34",a:794.25,d:"19,86x40x19,86m",q:"A"},
+  {n:"35",a:800,d:"20x40x20m",q:"A"},{n:"36",a:800,d:"20x40x20m",q:"A"},
+  {n:"37",a:800,d:"20x40x20m",q:"A"},{n:"38",a:800,d:"20x40x20m",q:"A"},
+  {n:"39",a:800,d:"20x40x20m",q:"A"},{n:"40",a:800,d:"20x40x20m",q:"A"},
+  {n:"41",a:800,d:"20x40x20m",q:"A"},{n:"42",a:800,d:"20x40x20m",q:"A"},
+  {n:"43",a:800,d:"20x40x20m",q:"A"},{n:"44",a:800,d:"20x40x20m",q:"A"},
+  {n:"45",a:1336.46,d:"33,41x40x33,41m",q:"A"},{n:"46",a:800,d:"20x40x20m",q:"A"},
+  {n:"47",a:800,d:"20x40x20m",q:"A"},{n:"48",a:800,d:"20x40x20m",q:"A"},
+  {n:"49",a:800,d:"20x40x20m",q:"A"},{n:"50",a:1439.31,d:"38,99x12,44x47,51x40m",q:"A"},
+  {n:"51",a:1036.83,d:"21,31x4,61x40x25,92m",q:"A"},{n:"52",a:852.26,d:"21,31x21,31x40m",q:"A"},
+  {n:"53",a:929.38,d:"20x3,23x23,23x40m",q:"A"},{n:"54",a:899.28,d:"22,48x22,48x40m",q:"A"},
+  {n:"55",a:800,d:"20x20x40m",q:"A"},{n:"56",a:800,d:"20x20x40m",q:"A"},
+  {n:"57",a:800,d:"20x20x40m",q:"A"},{n:"58",a:800,d:"20x20x40m",q:"A"},
+  {n:"59",a:800,d:"20x20x40m",q:"A"},{n:"60",a:800,d:"20x20x40m",q:"A"},
+  {n:"61",a:800,d:"20x20x40m",q:"A"},{n:"62",a:758.86,d:"18,97x18,97x40m",q:"A"},
+  {n:"63",a:750,d:"17,19x18,75x22,81m",q:"A"},{n:"64",a:1006.80,d:"44,76x40,95x19,71m",q:"A"},
+  {n:"65",a:786.15,d:"16,56x19,46x14,71m",q:"A"},
+  {n:"B-04",a:815.89,d:"38,02x28,56x34,83m",q:"B"},{n:"B-05",a:848.35,d:"30,54x35x27,99m",q:"B"},
+  {n:"B-06",a:865.55,d:"26,09x41,69x15,40m",q:"B"},{n:"B-07",a:911.42,d:"16,38x44,22x21,20m",q:"B"},
+  {n:"B-08",a:902.37,d:"20,66x45,02x20,51m",q:"B"},
+  {n:"C-09",a:908.79,d:"Conf. mapa",q:"C"},{n:"C-10",a:915.10,d:"Conf. mapa",q:"C"},
+  {n:"C-11",a:921.60,d:"Conf. mapa",q:"C"},{n:"C-12",a:961.44,d:"Conf. mapa",q:"C"},
+  {n:"C-13",a:1642,d:"Conf. mapa",q:"C"},{n:"C-14",a:1038.05,d:"Conf. mapa",q:"C"},
+  {n:"C-15",a:1014.92,d:"Conf. mapa",q:"C"},{n:"C-16",a:926.41,d:"Conf. mapa",q:"C"},
+  {n:"C-17A",a:927.14,d:"Conf. mapa",q:"C"},{n:"C-17B",a:904.53,d:"Conf. mapa",q:"C"},
+  {n:"C-18",a:604.83,d:"Conf. mapa",q:"C"},{n:"C-19",a:825.13,d:"Conf. mapa",q:"C"},
+  {n:"C-20",a:800,d:"Conf. mapa",q:"C"},{n:"C-21",a:800,d:"Conf. mapa",q:"C"},
+  {n:"C-22",a:885.27,d:"Conf. mapa",q:"C"},{n:"C-23",a:976.37,d:"Conf. mapa",q:"C"},
+  {n:"C-24",a:1081.82,d:"Conf. mapa",q:"C"},{n:"C-25",a:1180.45,d:"Conf. mapa",q:"C"},
+  {n:"C-26",a:1279.09,d:"Conf. mapa",q:"C"},{n:"C-27",a:1377.68,d:"Conf. mapa",q:"C"},
+  {n:"C-28",a:1476.14,d:"Conf. mapa",q:"C"},{n:"C-29",a:808.45,d:"Conf. mapa",q:"C"},
+  {n:"C-30",a:802.18,d:"Conf. mapa",q:"C"},{n:"C-31",a:800,d:"Conf. mapa",q:"C"},
+  {n:"C-32",a:800,d:"Conf. mapa",q:"C"},{n:"C-33",a:800,d:"Conf. mapa",q:"C"},
+  {n:"C-34",a:800,d:"Conf. mapa",q:"C"},{n:"C-35",a:1341.51,d:"Conf. mapa",q:"C"}
+].map(function(x,i){ return Object.assign({},x,{id:i+1}); });
+// L will be set at runtime from App state (allows editing)
+
+var R = function(v){ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); };
+var D = function(d){ return d ? new Date(d+'T12:00:00').toLocaleDateString('pt-BR') : ''; };
+var T = function(){ return new Date().toISOString().split('T')[0]; };
+var ID = function(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); };
+
+function calcOv(due,val){
+  var d=new Date(due+'T12:00:00'), now=new Date();
+  if(now<=d) return {days:0,interest:0,penalty:0,total:val};
+  var days=Math.floor((now-d)/864e5), interest=val*(0.01/30)*days, penalty=val*0.02;
+  return {days:days,interest:interest,penalty:penalty,total:val+interest+penalty};
+}
+
+function useS(key,init){
+  var stored;
+  try{ var r=localStorage.getItem(key); if(r) stored=JSON.parse(r); }catch(err){}
+  var pair = useState(stored!==undefined ? stored : init);
+  var data = pair[0], setData = pair[1];
+  var save = useCallback(function(nd){
+    setData(nd);
+    try{ localStorage.setItem(key,JSON.stringify(nd)); }catch(err){}
+  },[key]);
+  return [data,save];
+}
+
+// SVG icon paths
+var IP = {
+  plus:"M12 5v14M5 12h14",
+  check:"M20 6L9 17l-5-5",
+  xi:"M18 6L6 18M6 6l12 12",
+  dl:"M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3",
+  edit:"M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4z",
+  del:"M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6z",
+  search:"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+};
+function Ic(props){
+  var d=props.d, s=props.s||16;
+  return e('svg',{width:s,height:s,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round'},
+    e('path',{d:IP[d]||d}));
+}
+
+function Bd(props){
+  var v=props.v||'default';
+  var map={default:'#e8e8e8|#444',success:'#d4edda|#155724',danger:'#f8d7da|#721c24',warning:'#fff3cd|#856404',info:'#d1ecf1|#0c5460'};
+  var parts=(map[v]||map.default).split('|');
+  return e('span',{style:{display:'inline-block',padding:'2px 10px',borderRadius:12,fontSize:11,fontWeight:700,background:parts[0],color:parts[1]}},props.children);
+}
+
+function Btn(props){
+  var v=props.v||'p', sz=props.sz||'m', dis=props.disabled, sx=props.style||{};
+  var vs={p:{background:'#2d7a4f',color:'#fff'},s:{background:'#f0f0f0',color:'#333'},
+    d:{background:'#dc3545',color:'#fff'},g:{background:'transparent',color:'#2d7a4f'},
+    o:{background:'transparent',color:'#2d7a4f',border:'1.5px solid #2d7a4f'}};
+  var szs={s:{padding:'5px 10px',fontSize:11},m:{padding:'8px 16px',fontSize:13},l:{padding:'12px 24px',fontSize:15}};
+  var st = Object.assign({},{border:'none',borderRadius:8,cursor:dis?'not-allowed':'pointer',fontWeight:600,
+    display:'inline-flex',alignItems:'center',gap:5,opacity:dis?0.5:1},szs[sz],vs[v],sx);
+  return e('button',{style:st,onClick:props.onClick,disabled:dis},props.children);
+}
+
+function Inp(props){
+  var label=props.label;
+  var rest = Object.assign({},props); delete rest.label;
+  return e('div',{style:{marginBottom:10}},
+    label && e('label',{style:{display:'block',fontSize:11,fontWeight:600,color:'#666',marginBottom:3}},label),
+    e('input',Object.assign({},{style:{width:'100%',padding:'7px 10px',borderRadius:7,border:'1px solid #ddd',fontSize:13,boxSizing:'border-box'}},rest))
+  );
+}
+
+function Sel(props){
+  var label=props.label, options=props.options||[];
+  var rest = Object.assign({},props); delete rest.label; delete rest.options;
+  return e('div',{style:{marginBottom:10}},
+    label && e('label',{style:{display:'block',fontSize:11,fontWeight:600,color:'#666',marginBottom:3}},label),
+    e('select',Object.assign({},{style:{width:'100%',padding:'7px 10px',borderRadius:7,border:'1px solid #ddd',fontSize:13,background:'#fff',boxSizing:'border-box'}},rest),
+      e('option',{value:''},'Selecione...'),
+      options.map(function(o){ return e('option',{key:o.v,value:o.v},o.l); })
+    )
+  );
+}
+
+function Mod(props){
+  var open=props.open, onClose=props.onClose, title=props.title, wide=props.wide;
+  if(!open) return null;
+  return e('div',{style:{position:'fixed',inset:0,zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center',background:'rgba(0,0,0,.45)'},onClick:onClose},
+    e('div',{style:{background:'#fff',borderRadius:14,width:wide?'90%':'min(520px,95%)',maxHeight:'85vh',overflow:'auto',boxShadow:'0 20px 50px rgba(0,0,0,.2)'},onClick:function(ev){ev.stopPropagation();}},
+      e('div',{style:{padding:'14px 20px',borderBottom:'1px solid #eee',display:'flex',justifyContent:'space-between',alignItems:'center',position:'sticky',top:0,background:'#fff',zIndex:1,borderRadius:'14px 14px 0 0'}},
+        e('b',{style:{fontSize:16,color:'#1a3a2a'}},title),
+        e('button',{onClick:onClose,style:{background:'none',border:'none',cursor:'pointer',display:'flex',alignItems:'center'}},e(Ic,{d:'xi'}))
+      ),
+      e('div',{style:{padding:20}},props.children)
+    )
+  );
+}
+
+function SC(props){
+  var color=props.color||'#2d7a4f';
+  return e('div',{style:{padding:16,background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',flex:'1 1 180px',minWidth:160}},
+    e('div',{style:{fontSize:11,fontWeight:700,color:'#888',textTransform:'uppercase',letterSpacing:.4}},props.label),
+    e('div',{style:{fontSize:22,fontWeight:800,color:color,marginTop:3}},props.value),
+    props.sub && e('div',{style:{fontSize:11,color:'#999',marginTop:2}},props.sub)
+  );
+}
+
+function TH(props){
+  return e('thead',null,
+    e('tr',{style:{borderBottom:'2px solid #e9e9e9'}},
+      props.cols.map(function(h){ return e('th',{key:h,style:{textAlign:'left',padding:'6px 10px',fontWeight:700,color:'#666',fontSize:11}},h); })
+    )
+  );
+}
+
+// ── LOGIN ────────────────────────────────────────────────────────────────────
+function Login(props){
+  var p=useState(''), em=p[0], setEm=p[1];
+  var p2=useState(''), pw=p2[0], setPw=p2[1];
+  var p3=useState(''), err=p3[0], setErr=p3[1];
+  function go(){
+    var u=props.users.find(function(u){ return u.email===em&&u.password===pw; });
+    if(u) props.onLogin(u); else setErr('Email ou senha incorretos.');
+  }
+  return e('div',{style:{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'linear-gradient(135deg,#1a3a2a,#2d7a4f)'}},
+    e('div',{style:{background:'#fff',borderRadius:18,padding:36,width:340,boxShadow:'0 20px 60px rgba(0,0,0,.3)'}},
+      e('div',{style:{textAlign:'center',marginBottom:24}},
+        e('div',{style:{fontSize:22,fontWeight:800,color:'#1a3a2a'}},'Chacaras Aliancas'),
+        e('div',{style:{fontSize:12,color:'#888',marginTop:4}},'Sistema de Gestao')
+      ),
+      err && e('div',{style:{background:'#f8d7da',color:'#721c24',padding:'6px 10px',borderRadius:6,fontSize:12,marginBottom:10}},err),
+      e(Inp,{label:'Email',value:em,onChange:function(ev){setEm(ev.target.value);},placeholder:'admin@chacaras.com'}),
+      e(Inp,{label:'Senha',type:'password',value:pw,onChange:function(ev){setPw(ev.target.value);},onKeyDown:function(ev){if(ev.key==='Enter')go();},placeholder:'...'}),
+      e(Btn,{onClick:go,style:{width:'100%',justifyContent:'center',marginTop:6},sz:'l'},'Entrar'),
+      e('div',{style:{textAlign:'center',marginTop:10,fontSize:11,color:'#aaa'}},'admin@chacaras.com / admin123')
+    )
+  );
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+function Dash(props){
+  var sales=props.sales, inst=props.inst, clients=props.clients, lots=props.lots||L_BASE;
+  var sold=sales.length;
+  var paid=inst.filter(function(i){return i.status==='paid';}).reduce(function(s,i){return s+(i.paidValue||i.value);},0);
+  var ovI=inst.filter(function(i){return i.status==='pending'&&new Date(i.dueDate+'T12:00:00')<new Date();});
+  var ovT=ovI.reduce(function(s,i){return s+calcOv(i.dueDate,i.value).total;},0);
+  return e('div',null,
+    e('h2',{style:{margin:'0 0 14px',fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Dashboard'),
+    e('div',{style:{display:'flex',flexWrap:'wrap',gap:12,marginBottom:20}},
+      e(SC,{label:'Total Lotes',value:lots.length,sub:(lots.length-sold)+' disponiveis'}),
+      e(SC,{label:'Vendidos',value:sold,color:'#e67e22'}),
+      e(SC,{label:'Recebido',value:R(paid),color:'#27ae60'}),
+      e(SC,{label:'Em Atraso',value:R(ovT),color:'#e74c3c',sub:ovI.length+' parcelas'}),
+      e(SC,{label:'Clientes',value:clients.length,color:'#3498db'})
+    ),
+    ovI.length>0 && e('div',{style:{background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',padding:16}},
+      e('b',{style:{fontSize:13,color:'#c0392b',display:'block',marginBottom:8}},'Parcelas em Atraso'),
+      ovI.slice(0,10).map(function(i){
+        var o=calcOv(i.dueDate,i.value);
+        return e('div',{key:i.id,style:{padding:'5px 0',borderBottom:'1px solid #f5f5f5',fontSize:12}},
+          'Lote ',e('b',null,i.lotNumber),' #'+i.number+' - '+D(i.dueDate)+' ('+o.days+'d) - ',
+          e('span',{style:{color:'#e74c3c',fontWeight:700}},R(o.total))
+        );
+      })
+    )
+  );
+}
+
+// ── LOTEAMENTO ───────────────────────────────────────────────────────────────
+var empLot={n:'',a:'',d:'',q:'A'};
+function Lots(props){
+  var sales=props.sales, clients=props.clients, lots=props.lots, setLots=props.setLots;
+  var p1=useState('all'), f=p1[0], setF=p1[1];
+  var p2=useState(''), s=p2[0], setS=p2[1];
+  var p3=useState(null), sel=p3[0], setSel=p3[1];
+  var p4=useState(false), editMode=p4[0], setEditMode=p4[1];
+  var p5=useState({a:'',d:''}), ef=p5[0], setEf=p5[1];
+  var p6=useState(false), showAdd=p6[0], setShowAdd=p6[1];
+  var p7=useState(Object.assign({},empLot)), nf=p7[0], setNf=p7[1];
+
+  var quadras=['A','B','C','D','E','F'];
+
+  var fl=lots.filter(function(lot){
+    var sold=sales.some(function(ss){return ss.lotId===lot.id;});
+    if(f==='available'&&sold) return false;
+    if(f==='sold'&&!sold) return false;
+    if(s&&!lot.n.toLowerCase().includes(s.toLowerCase())) return false;
+    return true;
+  });
+  var selSold=sel?sales.find(function(ss){return ss.lotId===sel.id;}):null;
+  var selCl=selSold?clients.find(function(c){return c.id===selSold.clientId;}):null;
+
+  function openEdit(){
+    setEf({a:String(sel.a),d:sel.d});
+    setEditMode(true);
+  }
+  function saveEdit(){
+    var newA=parseFloat(String(ef.a).replace(',','.'));
+    if(isNaN(newA)||newA<=0){ alert('Area invalida'); return; }
+    var updated=lots.map(function(l){
+      if(l.id!==sel.id) return l;
+      return Object.assign({},l,{a:newA,d:ef.d});
+    });
+    setLots(updated);
+    setSel(Object.assign({},sel,{a:newA,d:ef.d}));
+    setEditMode(false);
+  }
+  function deleteLot(){
+    if(selSold){ alert('Nao e possivel excluir uma chacara com venda registrada.'); return; }
+    if(!confirm('Excluir Lote '+sel.n+'? Esta acao nao pode ser desfeita.')) return;
+    setLots(lots.filter(function(l){return l.id!==sel.id;}));
+    setSel(null);
+  }
+  function addLot(){
+    var newA=parseFloat(String(nf.a).replace(',','.'));
+    if(!nf.n||isNaN(newA)||newA<=0||!nf.d||!nf.q){ alert('Preencha todos os campos corretamente.'); return; }
+    var newId=lots.reduce(function(mx,l){return l.id>mx?l.id:mx;},0)+1;
+    setLots(lots.concat([{id:newId,n:nf.n,a:newA,d:nf.d,q:nf.q}]));
+    setNf(Object.assign({},empLot));
+    setShowAdd(false);
+  }
+
+  return e('div',null,
+    e('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}},
+      e('h2',{style:{margin:0,fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Loteamento'),
+      e(Btn,{onClick:function(){setNf(Object.assign({},empLot));setShowAdd(true);}},e(Ic,{d:'plus',s:13}),'Nova Chacara')
+    ),
+    e('div',{style:{display:'flex',gap:6,marginBottom:10,flexWrap:'wrap',alignItems:'center'}},
+      e('div',{style:{position:'relative',flex:'1 1 160px'}},
+        e('input',{placeholder:'Buscar...',value:s,onChange:function(ev){setS(ev.target.value);},
+          style:{width:'100%',padding:'6px 8px 6px 28px',borderRadius:7,border:'1px solid #ddd',fontSize:12,boxSizing:'border-box'}}),
+        e('span',{style:{position:'absolute',left:6,top:'50%',transform:'translateY(-50%)',color:'#aaa',display:'flex'}},e(Ic,{d:'search',s:13}))
+      ),
+      e(Btn,{v:f==='all'?'p':'s',sz:'s',onClick:function(){setF('all');}},'Todos'),
+      e(Btn,{v:f==='available'?'p':'s',sz:'s',onClick:function(){setF('available');}},'Livres'),
+      e(Btn,{v:f==='sold'?'p':'s',sz:'s',onClick:function(){setF('sold');}},'Vendidos')
+    ),
+    e('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(88px,1fr))',gap:5}},
+      fl.map(function(lot){
+        var sold=sales.find(function(ss){return ss.lotId===lot.id;});
+        return e('div',{key:lot.id,onClick:function(){setSel(lot);setEditMode(false);},
+          style:{padding:7,borderRadius:7,cursor:'pointer',textAlign:'center',
+            background:sold?'#fce4e4':'#e8f5e9',border:'2px solid '+(sold?'#e57373':'#66bb6a'),fontSize:10}},
+          e('div',{style:{fontWeight:800,fontSize:12,color:sold?'#c62828':'#2e7d32'}},lot.n),
+          e('div',{style:{color:'#666'}},lot.a.toLocaleString('pt-BR')+' m2')
+        );
+      })
+    ),
+
+    // ── Modal: ver / editar / excluir ──
+    e(Mod,{open:!!sel,onClose:function(){setSel(null);setEditMode(false);},title:'Lote '+(sel?sel.n:'')},
+      sel && e('div',{style:{fontSize:13}},
+        !editMode && e('div',null,
+          e('p',null,e('b',null,'Quadra: '),sel.q,' | ',e('b',null,'Area: '),sel.a.toLocaleString('pt-BR'),' m2'),
+          e('p',{style:{marginTop:6}},e('b',null,'Dimensoes: '),sel.d),
+          e('p',{style:{marginTop:6}},e(Bd,{v:selSold?'danger':'success'},selSold?'Vendido':'Disponivel')),
+          selCl && e('div',{style:{padding:10,background:'#f8f8f8',borderRadius:8,marginTop:8}},
+            e('b',null,selCl.name),e('br'),
+            'CPF: '+selCl.cpf+' | Tel: '+selCl.phone
+          ),
+          e('div',{style:{marginTop:14,paddingTop:12,borderTop:'1px solid #eee',display:'flex',gap:6,justifyContent:'flex-end'}},
+            !selSold && e(Btn,{v:'g',sz:'s',style:{color:'#dc3545'},onClick:deleteLot},e(Ic,{d:'del',s:12}),'Excluir'),
+            e(Btn,{v:'o',sz:'s',onClick:openEdit},e(Ic,{d:'edit',s:12}),'Editar')
+          )
+        ),
+        editMode && e('div',null,
+          e('div',{style:{background:'#f0f7ff',border:'1px solid #bcd',borderRadius:8,padding:12,marginBottom:12,fontSize:12,color:'#345'}},
+            'Editando: Lote ',e('b',null,sel.n),' — Quadra ',e('b',null,sel.q)
+          ),
+          e(Inp,{label:'Area (m2) *',type:'number',value:ef.a,onChange:function(ev){setEf(function(o){return Object.assign({},o,{a:ev.target.value});})}}),
+          e(Inp,{label:'Dimensoes *',value:ef.d,placeholder:'ex: 20x40x20m',onChange:function(ev){setEf(function(o){return Object.assign({},o,{d:ev.target.value});})}}),
+          e('div',{style:{display:'flex',gap:6,justifyContent:'flex-end',marginTop:10}},
+            e(Btn,{v:'s',sz:'s',onClick:function(){setEditMode(false);}},'Cancelar'),
+            e(Btn,{onClick:saveEdit,disabled:!ef.a||!ef.d},e(Ic,{d:'check',s:12}),'Salvar')
+          )
+        )
+      )
+    ),
+
+    // ── Modal: adicionar nova chácara ──
+    e(Mod,{open:showAdd,onClose:function(){setShowAdd(false);},title:'Nova Chacara'},
+      e(Inp,{label:'Numero / Nome do Lote *',placeholder:'ex: 66 ou D-01',value:nf.n,onChange:function(ev){setNf(function(o){return Object.assign({},o,{n:ev.target.value});})}}),
+      e(Sel,{label:'Quadra *',value:nf.q,onChange:function(ev){setNf(function(o){return Object.assign({},o,{q:ev.target.value});})},options:quadras.map(function(q){return{v:q,l:'Quadra '+q};})}),
+      e(Inp,{label:'Area (m2) *',type:'number',placeholder:'ex: 850',value:nf.a,onChange:function(ev){setNf(function(o){return Object.assign({},o,{a:ev.target.value});})}}),
+      e(Inp,{label:'Dimensoes *',placeholder:'ex: 20x40x20m',value:nf.d,onChange:function(ev){setNf(function(o){return Object.assign({},o,{d:ev.target.value});})}}),
+      e('div',{style:{display:'flex',gap:6,justifyContent:'flex-end',marginTop:10}},
+        e(Btn,{v:'s',onClick:function(){setShowAdd(false);}},'Cancelar'),
+        e(Btn,{onClick:addLot,disabled:!nf.n||!nf.a||!nf.d||!nf.q},e(Ic,{d:'check',s:12}),'Adicionar')
+      )
+    )
+  );
+}
+
+// ── CLIENTES ─────────────────────────────────────────────────────────────────
+var empC={name:'',cpf:'',rg:'',rgOrg:'',nationality:'brasileiro(a)',maritalStatus:'',profession:'',address:'',number:'',neighborhood:'',city:'',cep:'',phone:'',email:''};
+function Cli(props){
+  var clients=props.clients, setCli=props.setCli;
+  var p1=useState(false), show=p1[0], setShow=p1[1];
+  var p2=useState(null), ed=p2[0], setEd=p2[1];
+  var p3=useState(''), s=p3[0], setS=p3[1];
+  var p4=useState(Object.assign({},empC)), f=p4[0], setF=p4[1];
+  function u(k,v){ setF(function(o){ var n=Object.assign({},o); n[k]=v; return n; }); }
+  function save(){
+    if(!f.name||!f.cpf) return;
+    if(ed) setCli(clients.map(function(c){ return c.id===ed.id?Object.assign({},c,f):c; }));
+    else setCli(clients.concat([Object.assign({id:ID()},f)]));
+    setF(Object.assign({},empC)); setEd(null); setShow(false);
+  }
+  var fl=clients.filter(function(c){ return c.name.toLowerCase().includes(s.toLowerCase())||c.cpf.includes(s); });
+  return e('div',null,
+    e('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}},
+      e('h2',{style:{margin:0,fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Clientes'),
+      e(Btn,{onClick:function(){setF(Object.assign({},empC));setEd(null);setShow(true);}},e(Ic,{d:'plus',s:13}),'Novo')
+    ),
+    e('div',{style:{position:'relative',marginBottom:10}},
+      e('input',{placeholder:'Buscar...',value:s,onChange:function(ev){setS(ev.target.value);},
+        style:{width:'100%',padding:'7px 8px 7px 28px',borderRadius:7,border:'1px solid #ddd',fontSize:12,boxSizing:'border-box'}}),
+      e('span',{style:{position:'absolute',left:6,top:'50%',transform:'translateY(-50%)',color:'#aaa',display:'flex'}},e(Ic,{d:'search',s:13}))
+    ),
+    e('div',{style:{background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',padding:14,overflowX:'auto'}},
+      e('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:12}},
+        e(TH,{cols:['Nome','CPF','Telefone','Cidade','']}),
+        e('tbody',null,
+          fl.map(function(c){
+            return e('tr',{key:c.id,style:{borderBottom:'1px solid #f0f0f0'}},
+              e('td',{style:{padding:'7px 10px',fontWeight:600}},c.name),
+              e('td',{style:{padding:'7px 10px'}},c.cpf),
+              e('td',{style:{padding:'7px 10px'}},c.phone),
+              e('td',{style:{padding:'7px 10px'}},c.city),
+              e('td',{style:{padding:'7px 10px'}},
+                e('div',{style:{display:'flex',gap:3}},
+                  e(Btn,{v:'g',sz:'s',onClick:function(){setF(Object.assign({},c));setEd(c);setShow(true);}},e(Ic,{d:'edit',s:12})),
+                  e(Btn,{v:'g',sz:'s',style:{color:'#dc3545'},onClick:function(){if(confirm('Remover?'))setCli(clients.filter(function(x){return x.id!==c.id;}));}},e(Ic,{d:'del',s:12}))
+                )
+              )
+            );
+          }),
+          fl.length===0 && e('tr',null,e('td',{colSpan:5,style:{padding:16,textAlign:'center',color:'#999'}},'Nenhum'))
+        )
+      )
+    ),
+    e(Mod,{open:show,onClose:function(){setShow(false);},title:ed?'Editar':'Novo Cliente',wide:true},
+      e('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 12px'}},
+        e(Inp,{label:'Nome *',value:f.name,onChange:function(ev){u('name',ev.target.value);}}),
+        e(Inp,{label:'CPF *',value:f.cpf,onChange:function(ev){u('cpf',ev.target.value);}}),
+        e(Inp,{label:'RG',value:f.rg,onChange:function(ev){u('rg',ev.target.value);}}),
+        e(Inp,{label:'Orgao Emissor',value:f.rgOrg,onChange:function(ev){u('rgOrg',ev.target.value);}}),
+        e(Sel,{label:'Nacionalidade',value:f.nationality,onChange:function(ev){u('nationality',ev.target.value);},options:[{v:'brasileiro(a)',l:'Brasileiro(a)'},{v:'estrangeiro(a)',l:'Estrangeiro(a)'}]}),
+        e(Sel,{label:'Estado Civil',value:f.maritalStatus,onChange:function(ev){u('maritalStatus',ev.target.value);},options:[{v:'solteiro(a)',l:'Solteiro(a)'},{v:'casado(a)',l:'Casado(a)'},{v:'divorciado(a)',l:'Divorciado(a)'},{v:'viuvo(a)',l:'Viuvo(a)'}]}),
+        e(Inp,{label:'Profissao',value:f.profession,onChange:function(ev){u('profession',ev.target.value);}}),
+        e(Inp,{label:'Email',value:f.email,onChange:function(ev){u('email',ev.target.value);}}),
+        e(Inp,{label:'Logradouro',value:f.address,onChange:function(ev){u('address',ev.target.value);}}),
+        e(Inp,{label:'Numero',value:f.number,onChange:function(ev){u('number',ev.target.value);}}),
+        e(Inp,{label:'Bairro',value:f.neighborhood,onChange:function(ev){u('neighborhood',ev.target.value);}}),
+        e(Inp,{label:'Cidade/UF',value:f.city,onChange:function(ev){u('city',ev.target.value);}}),
+        e(Inp,{label:'CEP',value:f.cep,onChange:function(ev){u('cep',ev.target.value);}}),
+        e(Inp,{label:'Celular',value:f.phone,onChange:function(ev){u('phone',ev.target.value);}})
+      ),
+      e('div',{style:{display:'flex',gap:6,justifyContent:'flex-end',marginTop:10}},
+        e(Btn,{v:'s',onClick:function(){setShow(false);}},'Cancelar'),
+        e(Btn,{onClick:save,disabled:!f.name||!f.cpf},e(Ic,{d:'check',s:12}),'Salvar')
+      )
+    )
+  );
+}
+
+// ── VENDAS ───────────────────────────────────────────────────────────────────
+var empV={lotId:'',clientId:'',totalValue:'',downPayment:'',numInst:'12',firstDue:''};
+function Sls(props){
+  var clients=props.clients,sales=props.sales,setSales=props.setSales,inst=props.inst,setInst=props.setInst,lots=props.lots||L_BASE;
+  var p1=useState(false), show=p1[0], setShow=p1[1];
+  var p2=useState(Object.assign({},empV)), f=p2[0], setF=p2[1];
+  function u(k,v){ setF(function(o){ var n=Object.assign({},o); n[k]=v; return n; }); }
+  var avail=lots.filter(function(l){ return !sales.some(function(s){ return s.lotId===l.id; }); });
+  function go(){
+    var lid=+f.lotId, lot=lots.find(function(l){ return l.id===lid; });
+    if(!lot||!f.clientId||!f.totalValue) return;
+    var sid=ID(),tot=+f.totalValue,down=+(f.downPayment||0),rem=tot-down,ni=+f.numInst||1,iv=rem/ni;
+    var sale={id:sid,lotId:lid,clientId:f.clientId,totalValue:tot,downPayment:down,numInstallments:ni,date:T(),lotNumber:lot.n,lotArea:lot.a};
+    var nI=[];
+    for(var i=0;i<ni;i++){
+      var d=new Date(f.firstDue+'T12:00:00'); d.setMonth(d.getMonth()+i);
+      nI.push({id:ID()+i,saleId:sid,lotId:lid,lotNumber:lot.n,number:i+1,value:Math.round(iv*100)/100,dueDate:d.toISOString().split('T')[0],status:'pending',paidDate:null,paidValue:null});
+    }
+    setSales(sales.concat([sale])); setInst(inst.concat(nI)); setShow(false); setF(Object.assign({},empV));
+  }
+  return e('div',null,
+    e('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}},
+      e('h2',{style:{margin:0,fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Vendas'),
+      e(Btn,{onClick:function(){setShow(true);},disabled:!avail.length||!clients.length},e(Ic,{d:'plus',s:13}),'Nova')
+    ),
+    e('div',{style:{background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',padding:14,overflowX:'auto'}},
+      e('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:12}},
+        e(TH,{cols:['Lote','Cliente','Valor','Entrada','Parc.','Data','']}),
+        e('tbody',null,
+          sales.map(function(s){
+            var cl=clients.find(function(c){return c.id===s.clientId;});
+            return e('tr',{key:s.id,style:{borderBottom:'1px solid #f0f0f0'}},
+              e('td',{style:{padding:'7px 10px',fontWeight:700}},s.lotNumber),
+              e('td',{style:{padding:'7px 10px'}},cl?cl.name:'—'),
+              e('td',{style:{padding:'7px 10px'}},R(s.totalValue)),
+              e('td',{style:{padding:'7px 10px'}},R(s.downPayment)),
+              e('td',{style:{padding:'7px 10px'}},s.numInstallments+'x'),
+              e('td',{style:{padding:'7px 10px'}},D(s.date)),
+              e('td',{style:{padding:'7px 10px'}},
+                e(Btn,{v:'g',sz:'s',style:{color:'#dc3545'},onClick:function(){
+                  if(confirm('Cancelar venda?')){setSales(sales.filter(function(x){return x.id!==s.id;}));setInst(inst.filter(function(ii){return ii.saleId!==s.id;}));}
+                }},e(Ic,{d:'del',s:12}))
+              )
+            );
+          }),
+          sales.length===0 && e('tr',null,e('td',{colSpan:7,style:{padding:16,textAlign:'center',color:'#999'}},'Nenhuma'))
+        )
+      )
+    ),
+    e(Mod,{open:show,onClose:function(){setShow(false);},title:'Nova Venda'},
+      e(Sel,{label:'Lote *',value:f.lotId,onChange:function(ev){u('lotId',ev.target.value);},options:avail.map(function(l){return{v:String(l.id),l:l.n+' - '+l.a.toLocaleString('pt-BR')+' m2'};})}),
+      e(Sel,{label:'Cliente *',value:f.clientId,onChange:function(ev){u('clientId',ev.target.value);},options:clients.map(function(c){return{v:c.id,l:c.name+' ('+c.cpf+')'};})}),
+      e(Inp,{label:'Valor Total (R$) *',type:'number',value:f.totalValue,onChange:function(ev){u('totalValue',ev.target.value);}}),
+      e(Inp,{label:'Entrada (R$)',type:'number',value:f.downPayment,onChange:function(ev){u('downPayment',ev.target.value);}}),
+      e(Inp,{label:'No Parcelas',type:'number',value:f.numInst,onChange:function(ev){u('numInst',ev.target.value);}}),
+      e(Inp,{label:'1o Vencimento',type:'date',value:f.firstDue,onChange:function(ev){u('firstDue',ev.target.value);}}),
+      e('div',{style:{display:'flex',gap:6,justifyContent:'flex-end',marginTop:10}},
+        e(Btn,{v:'s',onClick:function(){setShow(false);}},'Cancelar'),
+        e(Btn,{onClick:go,disabled:!f.lotId||!f.clientId||!f.totalValue||!f.firstDue},e(Ic,{d:'check',s:12}),'Registrar')
+      )
+    )
+  );
+}
+
+// ── FINANCEIRO ───────────────────────────────────────────────────────────────
+function Fin(props){
+  var sales=props.sales,inst=props.inst,setInst=props.setInst,clients=props.clients;
+  var p1=useState('all'), ft=p1[0], setFt=p1[1];
+  var p2=useState(''), ss=p2[0], setSS=p2[1];
+  var p3=useState(null), pm=p3[0], setPm=p3[1];
+  var p4=useState(T()), pd=p4[0], setPd=p4[1];
+  var p5=useState(''), pv=p5[0], setPv=p5[1];
+  var fl=inst.filter(function(i){
+    if(ss&&i.saleId!==ss) return false;
+    var ov=i.status==='pending'&&new Date(i.dueDate+'T12:00:00')<new Date();
+    if(ft==='paid') return i.status==='paid';
+    if(ft==='pending') return i.status==='pending'&&!ov;
+    if(ft==='overdue') return ov;
+    return true;
+  }).sort(function(a,b){return a.dueDate.localeCompare(b.dueDate);});
+  function pay(){
+    setInst(inst.map(function(i){return i.id===pm.id?Object.assign({},i,{status:'paid',paidDate:pd,paidValue:+(pv||i.value)}):i;}));
+    setPm(null);
+  }
+  var paidT=inst.filter(function(i){return i.status==='paid';}).reduce(function(s,i){return s+(i.paidValue||i.value);},0);
+  var ovI=inst.filter(function(i){return i.status==='pending'&&new Date(i.dueDate+'T12:00:00')<new Date();});
+  var ovT=ovI.reduce(function(s,i){return s+calcOv(i.dueDate,i.value).total;},0);
+  var pT=inst.filter(function(i){return i.status==='pending'&&new Date(i.dueDate+'T12:00:00')>=new Date();}).reduce(function(s,i){return s+i.value;},0);
+  return e('div',null,
+    e('h2',{style:{margin:'0 0 14px',fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Financeiro'),
+    e('div',{style:{display:'flex',flexWrap:'wrap',gap:12,marginBottom:14}},
+      e(SC,{label:'Pago',value:R(paidT),color:'#27ae60'}),
+      e(SC,{label:'Atraso',value:R(ovT),color:'#e74c3c',sub:ovI.length+' parc. 1%a.m.+2%'}),
+      e(SC,{label:'A Vencer',value:R(pT),color:'#f39c12'})
+    ),
+    e('div',{style:{display:'flex',gap:5,marginBottom:10,flexWrap:'wrap',alignItems:'center'}},
+      [['all','Todas'],['paid','Pagas'],['pending','A Vencer'],['overdue','Atraso']].map(function(kl){
+        return e(Btn,{key:kl[0],v:ft===kl[0]?'p':'s',sz:'s',onClick:function(){setFt(kl[0]);}},kl[1]);
+      }),
+      e(Sel,{value:ss,onChange:function(ev){setSS(ev.target.value);},
+        options:sales.map(function(s){var c=clients.find(function(cc){return cc.id===s.clientId;});return{v:s.id,l:s.lotNumber+' - '+(c?c.name:'')};})}
+      )
+    ),
+    e('div',{style:{background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',padding:14,overflowX:'auto'}},
+      e('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:12}},
+        e(TH,{cols:['Lote','No','Valor','Venc.','Status','Encargos','']}),
+        e('tbody',null,
+          fl.map(function(i){
+            var ov=i.status==='pending'&&new Date(i.dueDate+'T12:00:00')<new Date();
+            var o=ov?calcOv(i.dueDate,i.value):null;
+            return e('tr',{key:i.id,style:{borderBottom:'1px solid #f0f0f0',background:ov?'#fff5f5':''}},
+              e('td',{style:{padding:'7px 10px',fontWeight:600}},i.lotNumber),
+              e('td',{style:{padding:'7px 10px'}},i.number),
+              e('td',{style:{padding:'7px 10px'}},R(i.value)),
+              e('td',{style:{padding:'7px 10px'}},D(i.dueDate)),
+              e('td',{style:{padding:'7px 10px'}},e(Bd,{v:i.status==='paid'?'success':ov?'danger':'warning'},i.status==='paid'?'Paga':ov?(o.days+'d'):'A Vencer')),
+              e('td',{style:{padding:'7px 10px',fontSize:10,color:ov?'#e74c3c':'#999'}},
+                ov?('J:'+R(o.interest)+' M:'+R(o.penalty)+' ='+R(o.total)):i.status==='paid'?D(i.paidDate):'—'
+              ),
+              e('td',{style:{padding:'7px 10px'}},
+                i.status==='pending' && e(Btn,{v:'o',sz:'s',onClick:function(){setPm(i);setPv(String(ov?o.total:i.value));}},e(Ic,{d:'check',s:11}),'Pagar')
+              )
+            );
+          }),
+          fl.length===0 && e('tr',null,e('td',{colSpan:7,style:{padding:16,textAlign:'center',color:'#999'}},'Nenhuma'))
+        )
+      )
+    ),
+    e(Mod,{open:!!pm,onClose:function(){setPm(null);},title:'Pagamento #'+(pm?pm.number:'')},
+      pm && e('div',null,
+        e('div',{style:{background:'#f8f8f8',padding:10,borderRadius:7,marginBottom:10,fontSize:12}},
+          'Lote ',e('b',null,pm.lotNumber),' | '+R(pm.value)+' | '+D(pm.dueDate)
+        ),
+        e(Inp,{label:'Data',type:'date',value:pd,onChange:function(ev){setPd(ev.target.value);}}),
+        e(Inp,{label:'Valor (R$)',type:'number',value:pv,onChange:function(ev){setPv(ev.target.value);}}),
+        e('div',{style:{display:'flex',gap:6,justifyContent:'flex-end',marginTop:10}},
+          e(Btn,{v:'s',onClick:function(){setPm(null);}},'Cancelar'),
+          e(Btn,{onClick:pay},e(Ic,{d:'check',s:12}),'Confirmar')
+        )
+      )
+    )
+  );
+}
+
+// ── CONTRATOS ────────────────────────────────────────────────────────────────
+function Con(props){
+  var clients=props.clients, sales=props.sales, lots=props.lots||L_BASE;
+  var p1=useState(null), sel=p1[0], setSel=p1[1];
+  var p2=useState({frente:'',esq:'',dir:'',fundos:'',pg:'',b2n:'',b2c:''}), cd=p2[0], setCd=p2[1];
+  function upd(k,v){ setCd(function(d){ var n=Object.assign({},d); n[k]=v; return n; }); }
+  function gen(s){
+    var cl=clients.find(function(c){return c.id===s.clientId;}), lot=lots.find(function(l){return l.id===s.lotId;});
+    if(!cl||!lot) return;
+    var pd=cd.pg||('Entrada de '+R(s.downPayment)+' + '+s.numInstallments+'x de '+R((s.totalValue-s.downPayment)/s.numInstallments)+', via PIX.');
+    var t='CONTRATO DE COMPROMISSO DE COMPRA E VENDA DE FRACAO IDEAL DE LOTE RURAL\n\nVENDEDOR: JEAN RONALDO DALL ASTRA, CPF 945.101.561-20\n\nCOMPRADOR(ES): '+cl.name.toUpperCase()+', '+(cl.nationality||'brasileiro(a)')+', '+(cl.maritalStatus||'')+', '+(cl.profession||'')+', RG '+(cl.rg||'___')+' '+(cl.rgOrg||'')+', CPF '+cl.cpf;
+    if(cd.b2n) t+='\ne '+cd.b2n.toUpperCase()+', CPF '+(cd.b2c||'___');
+    t+='\nEndereco: '+(cl.address||'')+', '+(cl.number||'')+', '+(cl.neighborhood||'')+', '+(cl.city||'')+', CEP '+(cl.cep||'')+', Tel '+(cl.phone||'')+'\n\nOBJETO: Lote '+lot.n+', area '+lot.a.toLocaleString('pt-BR')+' m2, empreendimento CHACARAS ALIANCAS, Sinop/MT.\nConfrontacoes: Frente: '+(cd.frente||'___')+' | Esq: '+(cd.esq||'___')+' | Dir: '+(cd.dir||'___')+' | Fundos: '+(cd.fundos||'___')+'\n\nVALOR: '+R(s.totalValue)+'\n'+pd+'\nPIX: 6699640-4211 | Comprovante via WhatsApp (66) 99955-2744\n\nMORA: Juros 1% a.m. pro rata die + multa 2%. Apos 30 dias: honorarios 10%. Apos 10 dias: SERASA/SPC.\nREAJUSTE: IPCA anual em janeiro.\nPOSSE: Precaria apos assinatura.\nESCRITURA: Coletiva conforme INCRA.\nFORO: Sinop/MT.\n\n'+new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})+'\n\n_______________\nJEAN RONALDO DALL ASTRA\nVENDEDOR\n\n_______________\n'+cl.name.toUpperCase()+'\nCOMPRADOR\n';
+    if(cd.b2n) t+='\n_______________\n'+cd.b2n.toUpperCase()+'\nCOMPRADOR(A)\n';
+    var blob=new Blob([t],{type:'text/plain'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a'); a.href=url; a.download='Contrato_'+lot.n+'_'+cl.name.replace(/\s/g,'_')+'.txt'; a.click(); URL.revokeObjectURL(url);
+  }
+  return e('div',null,
+    e('h2',{style:{margin:'0 0 14px',fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Contratos'),
+    !sales.length
+      ? e('div',{style:{background:'#fff',borderRadius:10,padding:24,textAlign:'center',color:'#999',border:'1px solid #e2e2e2'}},'Registre vendas primeiro.')
+      : sales.map(function(s){
+          var cl=clients.find(function(c){return c.id===s.clientId;});
+          return e('div',{key:s.id,style:{background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',padding:14,marginBottom:10}},
+            e('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}},
+              e('b',{style:{fontSize:13}},'Lote '+s.lotNumber+' - '+(cl?cl.name:'')),
+              e('div',{style:{display:'flex',gap:5}},
+                e(Btn,{v:'o',sz:'s',onClick:function(){setSel(sel===s.id?null:s.id);}},sel===s.id?'Fechar':'Editar'),
+                e(Btn,{sz:'s',onClick:function(){gen(s);}},e(Ic,{d:'dl',s:11}),'Baixar')
+              )
+            ),
+            e('div',{style:{fontSize:11,color:'#666'}},R(s.totalValue)+' | '+s.numInstallments+'x | '+D(s.date)),
+            sel===s.id && e('div',{style:{marginTop:10,padding:12,background:'#f8f8f8',borderRadius:7}},
+              e('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 10px'}},
+                e(Inp,{label:'Frente',value:cd.frente,onChange:function(ev){upd('frente',ev.target.value);}}),
+                e(Inp,{label:'Fundos',value:cd.fundos,onChange:function(ev){upd('fundos',ev.target.value);}}),
+                e(Inp,{label:'Esquerdo',value:cd.esq,onChange:function(ev){upd('esq',ev.target.value);}}),
+                e(Inp,{label:'Direito',value:cd.dir,onChange:function(ev){upd('dir',ev.target.value);}})
+              ),
+              e(Inp,{label:'Forma Pagamento',value:cd.pg,onChange:function(ev){upd('pg',ev.target.value);}}),
+              e('b',{style:{fontSize:11}},'2o Comprador'),
+              e('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 10px'}},
+                e(Inp,{label:'Nome',value:cd.b2n,onChange:function(ev){upd('b2n',ev.target.value);}}),
+                e(Inp,{label:'CPF',value:cd.b2c,onChange:function(ev){upd('b2c',ev.target.value);}})
+              )
+            )
+          );
+        })
+  );
+}
+
+// ── RELATORIOS ───────────────────────────────────────────────────────────────
+function Rep(props){
+  var sales=props.sales,inst=props.inst,clients=props.clients;
+  var p1=useState('general'), rt=p1[0], setRt=p1[1];
+  var p2=useState(''), ss=p2[0], setSS=p2[1];
+  function gen(){
+    var lines=[], now=new Date().toLocaleDateString('pt-BR');
+    var p=inst.filter(function(i){return i.status==='paid';});
+    var o=inst.filter(function(i){return i.status==='pending'&&new Date(i.dueDate+'T12:00:00')<new Date();});
+    var u=inst.filter(function(i){return i.status==='pending'&&new Date(i.dueDate+'T12:00:00')>=new Date();});
+    if(rt==='general'){
+      lines.push('RELATORIO GERAL - '+now+'\nPagas: '+p.length+' - '+R(p.reduce(function(s,i){return s+(i.paidValue||i.value);},0))+'\nAtraso: '+o.length+' - '+R(o.reduce(function(s,i){return s+calcOv(i.dueDate,i.value).total;},0))+'\nA Vencer: '+u.length+' - '+R(u.reduce(function(s,i){return s+i.value;},0))+'\n');
+      o.forEach(function(i){var ov=calcOv(i.dueDate,i.value);lines.push('  Lote '+i.lotNumber+' #'+i.number+' | '+D(i.dueDate)+' | '+ov.days+'d | '+R(i.value)+' -> '+R(ov.total));});
+    } else if(ss){
+      var sl=sales.find(function(s){return s.id===ss;});
+      var cl=sl?clients.find(function(c){return c.id===sl.clientId;}):null;
+      lines.push('LOTE '+sl.lotNumber+' - '+(cl?cl.name:'')+' - '+now);
+      inst.filter(function(i){return i.saleId===ss;}).sort(function(a,b){return a.number-b.number;}).forEach(function(i){
+        var ov=i.status==='pending'&&new Date(i.dueDate+'T12:00:00')<new Date();
+        var o=ov?calcOv(i.dueDate,i.value):null;
+        lines.push('  #'+i.number+' | '+D(i.dueDate)+' | '+R(i.value)+' | '+(i.status==='paid'?('PAGA '+D(i.paidDate)):ov?('ATRASO '+o.days+'d = '+R(o.total)):'A VENCER'));
+      });
+    }
+    var blob=new Blob([lines.join('\n')],{type:'text/plain'});
+    var url=URL.createObjectURL(blob); var a=document.createElement('a'); a.href=url; a.download='Relatorio.txt'; a.click(); URL.revokeObjectURL(url);
+  }
+  var p=inst.filter(function(i){return i.status==='paid';});
+  var o=inst.filter(function(i){return i.status==='pending'&&new Date(i.dueDate+'T12:00:00')<new Date();});
+  var u=inst.filter(function(i){return i.status==='pending'&&new Date(i.dueDate+'T12:00:00')>=new Date();});
+  var tp=p.reduce(function(s,i){return s+(i.paidValue||i.value);},0),to=o.reduce(function(s,i){return s+calcOv(i.dueDate,i.value).total;},0),tu=u.reduce(function(s,i){return s+i.value;},0),tt=tp+to+tu;
+  return e('div',null,
+    e('h2',{style:{margin:'0 0 14px',fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Relatorios'),
+    e('div',{style:{background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',padding:14,marginBottom:14}},
+      e('div',{style:{display:'flex',gap:10,alignItems:'flex-end',flexWrap:'wrap'}},
+        e(Sel,{label:'Tipo',value:rt,onChange:function(ev){setRt(ev.target.value);},options:[{v:'general',l:'Geral'},{v:'sale',l:'Por Venda'}]}),
+        rt==='sale' && e(Sel,{label:'Venda',value:ss,onChange:function(ev){setSS(ev.target.value);},options:sales.map(function(s){var c=clients.find(function(cc){return cc.id===s.clientId;});return{v:s.id,l:s.lotNumber+' - '+(c?c.name:'')};})}),
+        e(Btn,{onClick:gen,disabled:rt==='sale'&&!ss},e(Ic,{d:'dl',s:12}),'Gerar')
+      )
+    ),
+    e('div',{style:{display:'flex',flexWrap:'wrap',gap:12,marginBottom:12}},
+      e(SC,{label:'Pagas',value:R(tp),sub:''+p.length,color:'#27ae60'}),
+      e(SC,{label:'Atraso',value:R(to),sub:''+o.length,color:'#e74c3c'}),
+      e(SC,{label:'A Vencer',value:R(tu),sub:''+u.length,color:'#f39c12'})
+    ),
+    tt>0 && e('div',{style:{display:'flex',height:18,borderRadius:9,overflow:'hidden',background:'#eee'}},
+      tp>0 && e('div',{style:{width:((tp/tt)*100)+'%',background:'#27ae60'}}),
+      to>0 && e('div',{style:{width:((to/tt)*100)+'%',background:'#e74c3c'}}),
+      tu>0 && e('div',{style:{width:((tu/tt)*100)+'%',background:'#f39c12'}})
+    )
+  );
+}
+
+// ── USUARIOS ─────────────────────────────────────────────────────────────────
+var empU={name:'',email:'',password:'',role:'staff',lotId:''};
+function Usr(props){
+  var users=props.users,setUsers=props.setUsers,sales=props.sales,lots=props.lots||L_BASE;
+  var p1=useState(false), show=p1[0], setShow=p1[1];
+  var p2=useState(Object.assign({},empU)), f=p2[0], setF=p2[1];
+  function u(k,v){ setF(function(o){ var n=Object.assign({},o); n[k]=v; return n; }); }
+  function save(){
+    if(!f.name||!f.email||!f.password) return;
+    setUsers(users.concat([Object.assign({id:ID()},f,{lotId:f.role==='owner'?+f.lotId||null:null})]));
+    setF(Object.assign({},empU)); setShow(false);
+  }
+  return e('div',null,
+    e('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}},
+      e('h2',{style:{margin:0,fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Usuarios'),
+      e(Btn,{onClick:function(){setShow(true);}},e(Ic,{d:'plus',s:13}),'Novo')
+    ),
+    e('div',{style:{background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',padding:14}},
+      e('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:12}},
+        e(TH,{cols:['Nome','Email','Tipo','']}),
+        e('tbody',null,
+          users.map(function(usr){
+            return e('tr',{key:usr.id,style:{borderBottom:'1px solid #f0f0f0'}},
+              e('td',{style:{padding:'7px 10px',fontWeight:600}},usr.name),
+              e('td',{style:{padding:'7px 10px'}},usr.email),
+              e('td',{style:{padding:'7px 10px'}},e(Bd,{v:usr.role==='admin'?'info':usr.role==='staff'?'warning':'success'},usr.role==='admin'?'Admin':usr.role==='staff'?'Colab.':'Propri.')),
+              e('td',{style:{padding:'7px 10px'}},
+                usr.id!=='a1' && e(Btn,{v:'g',sz:'s',style:{color:'#dc3545'},onClick:function(){if(confirm('Remover?'))setUsers(users.filter(function(x){return x.id!==usr.id;}));}},e(Ic,{d:'del',s:12}))
+              )
+            );
+          })
+        )
+      )
+    ),
+    e(Mod,{open:show,onClose:function(){setShow(false);},title:'Novo Usuario'},
+      e(Inp,{label:'Nome *',value:f.name,onChange:function(ev){u('name',ev.target.value);}}),
+      e(Inp,{label:'Email *',value:f.email,onChange:function(ev){u('email',ev.target.value);}}),
+      e(Inp,{label:'Senha *',type:'password',value:f.password,onChange:function(ev){u('password',ev.target.value);}}),
+      e(Sel,{label:'Tipo',value:f.role,onChange:function(ev){u('role',ev.target.value);},options:[{v:'admin',l:'Administrador'},{v:'staff',l:'Colaborador'},{v:'owner',l:'Proprietario'}]}),
+      f.role==='owner' && e(Sel,{label:'Lote',value:f.lotId,onChange:function(ev){u('lotId',ev.target.value);},options:lots.filter(function(l){return sales.some(function(s){return s.lotId===l.id;});}).map(function(l){return{v:String(l.id),l:'Lote '+l.n};})}),
+      e('div',{style:{display:'flex',gap:6,justifyContent:'flex-end',marginTop:10}},
+        e(Btn,{v:'s',onClick:function(){setShow(false);}},'Cancelar'),
+        e(Btn,{onClick:save,disabled:!f.name||!f.email||!f.password},e(Ic,{d:'check',s:12}),'Criar')
+      )
+    )
+  );
+}
+
+// ── OWNER VIEWS ──────────────────────────────────────────────────────────────
+function OwnLot(props){
+  var lot=props.lot,sale=props.sale,inst=props.inst;
+  if(!lot||!sale) return e('div',{style:{padding:24,textAlign:'center',color:'#999'}},'Nenhuma chacara vinculada.');
+  var p=inst.filter(function(i){return i.status==='paid';});
+  var o=inst.filter(function(i){return i.status==='pending'&&new Date(i.dueDate+'T12:00:00')<new Date();});
+  return e('div',null,
+    e('h2',{style:{margin:'0 0 14px',fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Lote '+lot.n),
+    e('div',{style:{display:'flex',flexWrap:'wrap',gap:12,marginBottom:14}},
+      e(SC,{label:'Area',value:lot.a.toLocaleString('pt-BR')+' m2'}),
+      e(SC,{label:'Valor',value:R(sale.totalValue)}),
+      e(SC,{label:'Pagas',value:p.length+'/'+inst.length,color:'#27ae60'}),
+      e(SC,{label:'Atraso',value:o.length,color:o.length?'#e74c3c':'#27ae60'})
+    ),
+    e('div',{style:{background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',padding:14,fontSize:13}},
+      'Quadra: ',e('b',null,lot.q),' | Dimensoes: ',e('b',null,lot.d),' | Compra: ',e('b',null,D(sale.date)),' | Entrada: ',e('b',null,R(sale.downPayment))
+    )
+  );
+}
+
+function OwnPay(props){
+  var inst=props.inst;
+  if(!inst||!inst.length) return e('div',{style:{padding:24,textAlign:'center',color:'#999'}},'Sem dados.');
+  var sorted=[].concat(inst).sort(function(a,b){return a.number-b.number;});
+  return e('div',null,
+    e('h2',{style:{margin:'0 0 14px',fontSize:20,fontWeight:800,color:'#1a3a2a'}},'Pagamentos'),
+    e('div',{style:{background:'#fff',borderRadius:10,border:'1px solid #e2e2e2',padding:14,overflowX:'auto'}},
+      e('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:12}},
+        e(TH,{cols:['No','Valor','Venc.','Status','Detalhes']}),
+        e('tbody',null,
+          sorted.map(function(i){
+            var ov=i.status==='pending'&&new Date(i.dueDate+'T12:00:00')<new Date();
+            var o=ov?calcOv(i.dueDate,i.value):null;
+            return e('tr',{key:i.id,style:{borderBottom:'1px solid #f0f0f0',background:ov?'#fff5f5':''}},
+              e('td',{style:{padding:'7px 10px',fontWeight:600}},i.number),
+              e('td',{style:{padding:'7px 10px'}},R(i.value)),
+              e('td',{style:{padding:'7px 10px'}},D(i.dueDate)),
+              e('td',{style:{padding:'7px 10px'}},e(Bd,{v:i.status==='paid'?'success':ov?'danger':'warning'},i.status==='paid'?'Paga':ov?'Atraso':'A Vencer')),
+              e('td',{style:{padding:'7px 10px',fontSize:11,color:'#666'}},
+                i.status==='paid'?(D(i.paidDate)+' - '+R(i.paidValue||i.value)):ov?(o.days+'d | J:'+R(o.interest)+' M:'+R(o.penalty)+' = '+R(o.total)):'—'
+              )
+            );
+          })
+        )
+      )
+    )
+  );
+}
+
+// ── APP ──────────────────────────────────────────────────────────────────────
+function App(){
+  var p1=useS('ca-u2',null), user=p1[0], setUser=p1[1];
+  var p2=useS('ca-us2',[{id:'a1',name:'Administrador',email:'admin@chacaras.com',password:'admin123',role:'admin',lotId:null}]), users=p2[0], setUsers=p2[1];
+  var p3=useS('ca-cl2',[]), clients=p3[0], setCli=p3[1];
+  var p4=useS('ca-sl2',[]), sales=p4[0], setSales=p4[1];
+  var p5=useS('ca-in2',[]), inst=p5[0], setInst=p5[1];
+  var p6=useState('dashboard'), pg=p6[0], setPg=p6[1];
+  var p7=useS('ca-lots',L_BASE), lots=p7[0], setLots=p7[1];
+
+  if(!user) return e(Login,{users:users,onLogin:setUser});
+
+  var isO=user.role==='owner';
+  var nav=isO
+    ?[['my-lot','Minha Chacara'],['my-pay','Pagamentos']]
+    :[['dashboard','Dashboard'],['lots','Loteamento'],['clients','Clientes'],['sales','Vendas'],['financial','Financeiro'],['contracts','Contratos'],['reports','Relatorios'],['user-mgmt','Usuarios']];
+
+  var ownerSale=sales.find(function(s){return s.lotId===user.lotId;});
+  var ownerInst=inst.filter(function(ii){return ii.saleId===(ownerSale?ownerSale.id:null);});
+
+  var content;
+  if(isO){
+    content = pg==='my-lot'
+      ? e(OwnLot,{lot:lots.find(function(l){return l.id===user.lotId;}),sale:ownerSale,inst:ownerInst})
+      : e(OwnPay,{inst:ownerInst});
+  } else {
+    if(pg==='dashboard') content=e(Dash,{sales:sales,inst:inst,clients:clients,lots:lots});
+    else if(pg==='lots') content=e(Lots,{sales:sales,clients:clients,lots:lots,setLots:setLots});
+    else if(pg==='clients') content=e(Cli,{clients:clients,setCli:setCli});
+    else if(pg==='sales') content=e(Sls,{clients:clients,sales:sales,setSales:setSales,inst:inst,setInst:setInst,lots:lots});
+    else if(pg==='financial') content=e(Fin,{sales:sales,inst:inst,setInst:setInst,clients:clients});
+    else if(pg==='contracts') content=e(Con,{clients:clients,sales:sales,lots:lots});
+    else if(pg==='reports') content=e(Rep,{sales:sales,inst:inst,clients:clients});
+    else if(pg==='user-mgmt') content=e(Usr,{users:users,setUsers:setUsers,sales:sales,lots:lots});
+  }
+
+  return e('div',{style:{fontFamily:"'Segoe UI',sans-serif",minHeight:'100vh',background:'#f4f6f3',display:'flex'}},
+    e('div',{style:{width:200,background:'#1a3a2a',color:'#fff',flexShrink:0,display:'flex',flexDirection:'column',position:'sticky',top:0,height:'100vh'}},
+      e('div',{style:{padding:'18px 14px 12px',borderBottom:'1px solid rgba(255,255,255,.1)'}},
+        e('div',{style:{fontSize:16,fontWeight:800}},'Chacaras'),
+        e('div',{style:{fontSize:11,opacity:.6}},'Aliancas')
+      ),
+      e('nav',{style:{flex:1,padding:'6px 0',overflowY:'auto'}},
+        nav.map(function(item){
+          return e('button',{key:item[0],onClick:function(){setPg(item[0]);},
+            style:{display:'flex',alignItems:'center',gap:6,width:'100%',padding:'9px 14px',border:'none',
+              background:pg===item[0]?'rgba(255,255,255,.15)':'transparent',color:'#fff',cursor:'pointer',
+              fontSize:12,fontWeight:pg===item[0]?700:400,textAlign:'left',
+              borderLeft:pg===item[0]?'3px solid #5bb77d':'3px solid transparent'}},item[1]);
+        })
+      ),
+      e('div',{style:{padding:12,borderTop:'1px solid rgba(255,255,255,.1)'}},
+        e('div',{style:{fontSize:10,opacity:.5,marginBottom:6}},user.name),
+        e('button',{onClick:function(){setUser(null);},style:{background:'rgba(255,255,255,.1)',border:'none',color:'#fff',padding:'5px 10px',borderRadius:6,cursor:'pointer',fontSize:11,width:'100%'}},'Sair')
+      )
+    ),
+    e('div',{style:{flex:1,padding:20,overflowY:'auto',maxHeight:'100vh'}},content)
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(e(App,null));
+</script>
+</body>
+</html>
