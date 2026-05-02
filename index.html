@@ -367,12 +367,27 @@ function Lots(props){
 // ── CLIENTES ─────────────────────────────────────────────────────────────────
 var empC={name:'',cpf:'',rg:'',rgOrg:'',nationality:'brasileiro(a)',maritalStatus:'',profession:'',address:'',number:'',neighborhood:'',city:'',cep:'',phone:'',email:''};
 function Cli(props){
-  var clients=props.clients, setCli=props.setCli;
+  var clients=props.clients, setCli=props.setCli, apiKey=props.apiKey;
   var p1=useState(false), show=p1[0], setShow=p1[1];
   var p2=useState(null), ed=p2[0], setEd=p2[1];
   var p3=useState(''), s=p3[0], setS=p3[1];
   var p4=useState(Object.assign({},empC)), f=p4[0], setF=p4[1];
+  var p5=useState(false), showScan=p5[0], setShowScan=p5[1];
   function u(k,v){ setF(function(o){ var n=Object.assign({},o); n[k]=v; return n; }); }
+  function onScanData(data){
+    var tr=function(v){return v?String(v).trim():'';};
+    var ec='',nc='';
+    if(data.estadoCivil){var ecl=tr(data.estadoCivil).toLowerCase();ec=ecl.includes('solte')?'solteiro(a)':ecl.includes('casad')?'casado(a)':ecl.includes('divorc')?'divorciado(a)':ecl.includes('vi')?'viuvo(a)':'';}
+    if(data.nacionalidade){var ncl=tr(data.nacionalidade).toLowerCase();nc=ncl.includes('brasilei')?'brasileiro(a)':'estrangeiro(a)';}
+    setF(function(old){return Object.assign({},old,{
+      name:tr(data.nome)||old.name,cpf:tr(data.cpf)||old.cpf,rg:tr(data.rg)||old.rg,
+      rgOrg:tr(data.orgaoEmissor)||old.rgOrg,profession:tr(data.profissao)||old.profession,
+      address:tr(data.endereco)||old.address,number:tr(data.numero)||old.number,
+      neighborhood:tr(data.bairro)||old.neighborhood,city:tr(data.cidade)||old.city,
+      cep:tr(data.cep)||old.cep,phone:tr(data.telefone)||old.phone,email:tr(data.email)||old.email,
+      maritalStatus:ec||old.maritalStatus,nationality:nc||old.nationality
+    });});
+  }
   function save(){
     if(!f.name||!f.cpf) return;
     if(ed) setCli(clients.map(function(c){ return c.id===ed.id?Object.assign({},c,f):c; }));
@@ -412,7 +427,11 @@ function Cli(props){
         )
       )
     ),
+    e(DocScan,{open:showScan,onClose:function(){setShowScan(false);},onData:onScanData,apiKey:apiKey}),
     e(Mod,{open:show,onClose:function(){setShow(false);},title:ed?'Editar':'Novo Cliente',wide:true},
+      e('div',{style:{display:'flex',justifyContent:'flex-end',marginBottom:8}},
+        e(Btn,{v:'o',sz:'s',onClick:function(){setShowScan(true);}},e(Ic,{d:'search',s:12}),'Extrair de Documento')
+      ),
       e('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 12px'}},
         e(Inp,{label:'Nome *',value:f.name,onChange:function(ev){u('name',ev.target.value);}}),
         e(Inp,{label:'CPF *',value:f.cpf,onChange:function(ev){u('cpf',ev.target.value);}}),
@@ -733,6 +752,98 @@ function Usr(props){
   );
 }
 
+// ── EXTRAÇÃO DE DOCUMENTOS ───────────────────────────────────────────────────
+function DocScan(props){
+  var open=props.open,onClose=props.onClose,onData=props.onData,apiKey=props.apiKey;
+  var p1=useState(null),file=p1[0],setFile=p1[1];
+  var p2=useState(false),loading=p2[0],setLoading=p2[1];
+  var p3=useState(''),err=p3[0],setErr=p3[1];
+  var p4=useState(null),preview=p4[0],setPreview=p4[1];
+  function handleClose(){setFile(null);setPreview(null);setErr('');setLoading(false);onClose();}
+  function handleFile(ev){
+    var f=ev.target.files&&ev.target.files[0];
+    if(!f) return;
+    setFile(f);setErr('');
+    if(f.type.startsWith('image/')){var r=new FileReader();r.onload=function(e){setPreview(e.target.result);};r.readAsDataURL(f);}
+    else setPreview(null);
+  }
+  function scan(){
+    if(!file){setErr('Selecione um arquivo.');return;}
+    if(!apiKey){setErr('Configure a chave da API Anthropic nas configuracoes.');return;}
+    setLoading(true);setErr('');
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      var b64=ev.target.result.split(',')[1];
+      var mt=file.type;
+      var blk=mt==='application/pdf'
+        ?{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}}
+        :{type:'image',source:{type:'base64',media_type:mt,data:b64}};
+      fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'x-api-key':apiKey,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-allow-browser':'true'},
+        body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1024,messages:[{role:'user',content:[blk,
+          {type:'text',text:'Extraia os dados deste documento de identificacao (CNH, RG, etc.) e retorne APENAS um JSON com os campos: {"nome":"","cpf":"","rg":"","orgaoEmissor":"","profissao":"","endereco":"","numero":"","bairro":"","cidade":"","cep":"","telefone":"","email":"","estadoCivil":"","nacionalidade":""}. Use string vazia para campos nao encontrados. Retorne somente o JSON, sem markdown, sem texto adicional.'}
+        ]}]})
+      })
+      .then(function(res){return res.json().then(function(d){return{ok:res.ok,d:d};});})
+      .then(function(r){
+        setLoading(false);
+        if(!r.ok){setErr((r.d.error&&r.d.error.message)||'Erro na API Anthropic.');return;}
+        var txt=r.d.content[0].text;
+        var m=txt.match(/\{[\s\S]*\}/);
+        if(!m){setErr('Nao foi possivel extrair dados do documento.');return;}
+        try{var data=JSON.parse(m[0]);onData(data);handleClose();}
+        catch(ex){setErr('Erro ao processar resposta da API.');}
+      })
+      .catch(function(ex){setLoading(false);setErr('Erro de conexao: '+ex.message);});
+    };
+    reader.readAsDataURL(file);
+  }
+  return e(Mod,{open:open,onClose:handleClose,title:'Extrair Dados do Documento'},
+    !apiKey&&e('div',{style:{background:'#fff3cd',color:'#856404',padding:'8px 12px',borderRadius:7,fontSize:12,marginBottom:10}},
+      'Chave da API Anthropic nao configurada. Clique em "Configuracoes" no rodape do menu lateral.'
+    ),
+    e('div',{style:{marginBottom:10}},
+      e('label',{style:{display:'block',fontSize:11,fontWeight:600,color:'#666',marginBottom:3}},'Selecionar Arquivo (JPG, PNG ou PDF)'),
+      e('input',{type:'file',accept:'image/jpeg,image/png,application/pdf',onChange:handleFile,style:{display:'block',fontSize:12,width:'100%'}})
+    ),
+    preview&&e('img',{src:preview,style:{width:'100%',maxHeight:200,objectFit:'contain',borderRadius:7,border:'1px solid #ddd',marginBottom:10}}),
+    file&&!preview&&e('div',{style:{background:'#f0f0f0',borderRadius:7,padding:'7px 10px',fontSize:12,marginBottom:10}},'PDF: ',e('b',null,file.name)),
+    err&&e('div',{style:{background:'#f8d7da',color:'#721c24',padding:'6px 10px',borderRadius:6,fontSize:12,marginBottom:10}},err),
+    e('div',{style:{fontSize:11,color:'#888',marginBottom:10}},'Suportado: CNH Digital, RG, e outros documentos com foto e dados pessoais.'),
+    e('div',{style:{display:'flex',gap:6,justifyContent:'flex-end'}},
+      e(Btn,{v:'s',onClick:handleClose},'Cancelar'),
+      e(Btn,{onClick:scan,disabled:!file||loading||!apiKey},
+        loading
+          ?e('span',{style:{display:'flex',alignItems:'center',gap:4}},'Extraindo...')
+          :e('span',{style:{display:'flex',alignItems:'center',gap:4}},e(Ic,{d:'search',s:12}),'Extrair Dados')
+      )
+    )
+  );
+}
+
+function CfgModal(props){
+  var open=props.open,onClose=props.onClose,apiKey=props.apiKey,setApiKey=props.setApiKey;
+  var p1=useState(''),val=p1[0],setVal=p1[1];
+  useEffect(function(){if(open)setVal(apiKey);},[open]);
+  function save(){setApiKey(val);onClose();}
+  return e(Mod,{open:open,onClose:onClose,title:'Configuracoes'},
+    e('div',{style:{background:'#d1ecf1',color:'#0c5460',padding:'8px 12px',borderRadius:7,fontSize:12,marginBottom:12}},
+      'A chave fica salva apenas no seu navegador (localStorage) e so e enviada diretamente para a API da Anthropic.'
+    ),
+    e('div',{style:{marginBottom:4}},
+      e('label',{style:{display:'block',fontSize:11,fontWeight:600,color:'#666',marginBottom:3}},'Chave API Anthropic'),
+      e('input',{type:'password',value:val,placeholder:'sk-ant-api03-...',onChange:function(ev){setVal(ev.target.value);},
+        style:{width:'100%',padding:'7px 10px',borderRadius:7,border:'1px solid #ddd',fontSize:13,boxSizing:'border-box'}})
+    ),
+    e('div',{style:{fontSize:11,color:'#888',marginBottom:14}},'Usada para extrair dados de documentos (CNH, RG, etc.) automaticamente.'),
+    e('div',{style:{display:'flex',gap:6,justifyContent:'flex-end'}},
+      e(Btn,{v:'s',onClick:onClose},'Cancelar'),
+      e(Btn,{onClick:save},e(Ic,{d:'check',s:12}),'Salvar')
+    )
+  );
+}
+
 // ── OWNER VIEWS ──────────────────────────────────────────────────────────────
 function OwnLot(props){
   var lot=props.lot,sale=props.sale,inst=props.inst;
@@ -791,6 +902,8 @@ function App(){
   var p5=useS('ca-in2',[]), inst=p5[0], setInst=p5[1];
   var p6=useState('dashboard'), pg=p6[0], setPg=p6[1];
   var p7=useS('ca-lots',L_BASE), lots=p7[0], setLots=p7[1];
+  var p8=useS('ca-apikey',''), apiKey=p8[0], setApiKey=p8[1];
+  var p9=useState(false), showCfg=p9[0], setShowCfg=p9[1];
 
   if(!user) return e(Login,{users:users,onLogin:setUser});
 
@@ -810,7 +923,7 @@ function App(){
   } else {
     if(pg==='dashboard') content=e(Dash,{sales:sales,inst:inst,clients:clients,lots:lots});
     else if(pg==='lots') content=e(Lots,{sales:sales,clients:clients,lots:lots,setLots:setLots});
-    else if(pg==='clients') content=e(Cli,{clients:clients,setCli:setCli});
+    else if(pg==='clients') content=e(Cli,{clients:clients,setCli:setCli,apiKey:apiKey});
     else if(pg==='sales') content=e(Sls,{clients:clients,sales:sales,setSales:setSales,inst:inst,setInst:setInst,lots:lots});
     else if(pg==='financial') content=e(Fin,{sales:sales,inst:inst,setInst:setInst,clients:clients});
     else if(pg==='contracts') content=e(Con,{clients:clients,sales:sales,lots:lots});
@@ -835,10 +948,12 @@ function App(){
       ),
       e('div',{style:{padding:12,borderTop:'1px solid rgba(255,255,255,.1)'}},
         e('div',{style:{fontSize:10,opacity:.5,marginBottom:6}},user.name),
+        e('button',{onClick:function(){setShowCfg(true);},style:{background:'rgba(255,255,255,.1)',border:'none',color:'#fff',padding:'5px 10px',borderRadius:6,cursor:'pointer',fontSize:11,width:'100%',marginBottom:4,textAlign:'left'}},'Configuracoes'),
         e('button',{onClick:function(){setUser(null);},style:{background:'rgba(255,255,255,.1)',border:'none',color:'#fff',padding:'5px 10px',borderRadius:6,cursor:'pointer',fontSize:11,width:'100%'}},'Sair')
       )
     ),
-    e('div',{style:{flex:1,padding:20,overflowY:'auto',maxHeight:'100vh'}},content)
+    e('div',{style:{flex:1,padding:20,overflowY:'auto',maxHeight:'100vh'}},content),
+    e(CfgModal,{open:showCfg,onClose:function(){setShowCfg(false);},apiKey:apiKey,setApiKey:setApiKey})
   );
 }
 
